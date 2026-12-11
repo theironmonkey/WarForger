@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>War Forger – Blessings</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="../css/style.css" rel="stylesheet" />
+</head>
+<body data-bs-theme="dark">
+  <div id="header"></div>
+
+  <main class="container-fluid main-bg px-0 pt-3">
+    <section class="bg-black border rounded p-3" aria-labelledby="blessings-title">
+      <h2 id="blessings-title" class="p-0">Blessings</h2>
+      <p>When you pick a blessing for that fighter, increase that fighter's points value by the amount listed beside the blessing. For a fighter whose Wounds characteristic is 22 or less, use the first value (regular) and for a fighter whose Wounds characteristic is 23 or more, use the second value (elite).</p>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle mb-0" aria-labelledby="blessings-title">
+          <thead>
+            <tr>
+              <th scope="col">Blessing</th>
+              <th scope="col" class="text-center">Regular</th>
+              <th scope="col" class="text-center">Elite</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Swiftness</th>
+              <td class="text-center">15</td>
+              <td class="text-center">25</td>
+              <td>Add 1 to the Move characteristic</td>
+            </tr>
+            <tr>
+              <th scope="row">Resilience</th>
+              <td class="text-center">15</td>
+              <td class="text-center">20</td>
+              <td>Add 1 to the Toughness characteristic</td>
+            </tr>
+            <tr>
+              <th scope="row">Fortitude</th>
+              <td class="text-center">20</td>
+              <td class="text-center">20</td>
+              <td>Add 4 to the Wounds characteristic</td>
+            </tr>
+            <tr>
+              <th scope="row">Ferocity</th>
+              <td class="text-center">30</td>
+              <td class="text-center">40</td>
+              <td>Add 1 to the Attack characteristic of one of this fighter's melee weapon</td>
+            </tr>
+            <tr>
+              <th scope="row">Might</th>
+              <td class="text-center">15</td>
+              <td class="text-center">20</td>
+              <td>Add 1 to the Strength characteristic of one of this fighter's weapon</td>
+            </tr>
+            <tr>
+              <th scope="row">Brutality</th>
+              <td class="text-center">30</td>
+              <td class="text-center">40</td>
+              <td>Add 1 to the Damage characteristic of one of this fighter's melee weapon</td>
+            </tr>
+            <tr>
+              <th scope="row">Savagery</th>
+              <td class="text-center">10</td>
+              <td class="text-center">10</td>
+              <td>Add 1 to the Critical characteristic of one of this fighter's melee weapon</td>
+            </tr>
+            <tr>
+              <th scope="row">Heroism</th>
+              <td class="text-center">10</td>
+              <td class="text-center">10</td>
+              <td>Can use the 'Inspiring Presence' ability as if the fighter had the Hero Runemark</td>
+            </tr>
+            <tr>
+              <th scope="row">Spite</th>
+              <td class="text-center">30</td>
+              <td class="text-center">30</td>
+              <td>Can make up to one free reaction per battle round</td>
+            </tr>
+            <tr>
+              <th scope="row">Destiny</th>
+              <td class="text-center">40</td>
+              <td class="text-center">40</td>
+              <td>Begin the battle with one saved wild dice</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { loadHeader } from "../js/ui.js";
+    loadHeader();
+  </script>
+</body>
+</html>
