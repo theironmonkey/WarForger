@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>War Forger – Warcry Tools</title>
+  <meta name="description" content="Look up Warcry fighters, abilities, and blessings, and compare weapon damage with War Forger." />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="./css/style.css" rel="stylesheet" />
+  <style>
+    .home {
+      --home-accent: #e5b579;
+      max-width: 75rem;
+      margin-inline: auto;
+    }
+
+    .home-hero {
+      display: grid;
+      align-items: center;
+      min-height: 20rem;
+      padding: clamp(1.5rem, 5vw, 4rem);
+      background:
+        linear-gradient(90deg, #101011 0%, rgba(16, 16, 17, .94) 36%, rgba(16, 16, 17, .55) 100%),
+        #101011 url("./assets/background.jpg") center 44% / cover no-repeat;
+    }
+
+    .home-hero h2 {
+      max-width: 18ch;
+      font-size: clamp(2rem, 5vw, 3.75rem);
+      font-weight: 700;
+      line-height: 1.06;
+      text-wrap: balance;
+    }
+
+    .home p {
+      color: #ddd8d2;
+    }
+
+    .home-hero p {
+      max-width: 57ch;
+      font-size: clamp(1rem, 2vw, 1.125rem);
+    }
+
+    .home-tools {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .home-tool {
+      display: flex;
+      flex-direction: column;
+      gap: .45rem;
+      padding: 1.25rem;
+      background: #141416;
+      color: #fff;
+      transition: border-color .15s, background-color .15s;
+    }
+
+    .home-tool:hover,
+    .home-tool:focus-visible {
+      border-color: var(--home-accent) !important;
+      background-color: #1e1a17;
+    }
+
+    .home-tool h3 {
+      color: var(--home-accent);
+    }
+
+    @media (max-width: 575px) {
+      body { padding: 1rem; }
+      .home-tools { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .home-tool { transition: none; }
+    }
+  </style>
+</head>
+<body data-bs-theme="dark">
+  <div id="header"></div>
+
+  <main class="home pt-3">
+    <section class="home-hero border rounded" aria-labelledby="home-title">
+      <div>
+        <h2 id="home-title" class="p-0 mb-3">Plan your Warcry warband</h2>
+        <p class="mb-0">War Forger is a reference and comparison tool for Warcry. Look up rules during a game, check which fighters fit your points budget, and compare how their weapons perform before you choose your roster.</p>
+      </div>
+    </section>
+
+    <section class="mt-4" aria-labelledby="tools-title">
+      <h2 id="tools-title" class="p-0 mb-3">Warcry tools</h2>
+      <div class="home-tools">
+        <a class="home-tool border rounded" href="./pages/warband-builder.html">
+          <h3 class="p-0 m-0">Warband Builder</h3>
+          <p class="m-0">Assemble a roster, track points and blessings, assign battle groups, and download your list.</p>
+        </a>
+        <a class="home-tool border rounded" href="./pages/fighters.html">
+          <h3 class="p-0 m-0">Search Fighters</h3>
+          <p class="m-0">Browse fighter profiles and weapon stats. Filter by alliance, warband, runemark, points, movement, toughness, or wounds.</p>
+        </a>
+        <a class="home-tool border rounded" href="./pages/abilities.html">
+          <h3 class="p-0 m-0">Search Abilities and Battle Traits</h3>
+          <p class="m-0">Find rule text by name or keyword, or narrow your search by alliance, warband, runemark, or cost.</p>
+        </a>
+        <a class="home-tool border rounded" href="./pages/compare-fighters.html">
+          <h3 class="p-0 m-0">Compare Fighters</h3>
+          <p class="m-0">Compare roster weapons or enter custom stats. See average damage by target toughness and the odds of reaching a damage threshold in one attack action.</p>
+        </a>
+        <a class="home-tool border rounded" href="./pages/blessings.html">
+          <h3 class="p-0 m-0">Blessings</h3>
+          <p class="m-0">Look up each blessing’s effect and the points it adds. Use the fighter’s Wounds characteristic to find the Regular or Elite cost.</p>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { loadHeader } from "./js/ui.js";
+    loadHeader();
+  </script>
+</body>
+</html>
