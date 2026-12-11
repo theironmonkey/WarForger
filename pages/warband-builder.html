@@ -11,7 +11,77 @@
     .builder { max-width: 75rem; }
     .builder-panel { background: #141416; }
     .builder-title { color: #e5b579; }
+    .roster-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .roster-card {
+      --sheet-border: #393533;
+      --sheet-muted: #c6beb4;
+      --sheet-surface: #201e1d;
+      padding: .9rem;
+      background: var(--sheet-surface);
+      border: 1px solid var(--sheet-border);
+      border-top: 3px solid #bd905b;
+      border-radius: .5rem;
+      overflow-wrap: anywhere;
+    }
+    .roster-card h4 { font-size: 1.05rem; }
+    .roster-card small, .roster-card dt { color: var(--sheet-muted); }
+    .fighter-points {
+      border: 1px solid currentColor;
+      border-radius: .35rem;
+      color: #e5b579;
+      padding: .25rem .5rem;
+      white-space: nowrap;
+    }
+    .fighter-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-block: 1px solid var(--sheet-border);
+      text-align: center;
+      margin: .65rem 0;
+    }
+    .fighter-stats div { padding: .3rem .15rem; }
+    .fighter-stats div + div { border-left: 1px solid var(--sheet-border); }
+    .fighter-stats dt { font-size: .75rem; font-weight: normal; }
+    .fighter-stats dd { margin: 0; font-weight: 700; }
+    .fighter-weapons {
+      width: 100%;
+      text-align: center;
+      font-size: .825rem;
+    }
+    .fighter-weapons th, .fighter-weapons td { padding: .25rem .15rem; }
+    .fighter-weapons thead { border-bottom: 1px solid var(--sheet-border); }
+    .fighter-weapons th:first-child { text-align: left; }
+    @media (max-width: 767px) {
+      .roster-cards { grid-template-columns: 1fr; }
+    }
     @media (max-width: 575px) { body { padding: 1rem; } }
+    @media print {
+      @page { margin: 12mm; }
+      body { padding: 0; background: #fff !important; }
+      #header, .builder > :not(#roster-sheet), .sheet-actions { display: none !important; }
+      .builder { max-width: none; padding: 0 !important; }
+      #roster-sheet { margin: 0 !important; }
+      #sheet-content { display: block !important; }
+      #roster-sheet, #roster-sheet * { color: #111 !important; }
+      .roster-cards {
+        display: block;
+        columns: 2;
+        column-gap: 5mm;
+      }
+      .roster-card {
+        --sheet-border: #aaa;
+        width: 100%;
+        display: inline-block;
+        margin-bottom: 4mm;
+        break-inside: avoid;
+        background: #fff;
+        border-top-color: #333;
+      }
+    }
   </style>
 </head>
 <body data-bs-theme="dark">
@@ -77,7 +147,52 @@
       </section>
     </div>
     <p class="mt-3 small"><a href="./blessings.html">View blessing costs and effects</a></p>
+
+    <section id="roster-sheet" class="mt-4" aria-labelledby="sheet-heading">
+      <div class="sheet-actions d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <h3 id="sheet-heading" class="builder-title p-0 m-0">Roster preview</h3>
+        <div class="d-flex flex-wrap gap-2">
+          <button id="toggle-preview" class="btn btn-sm btn-outline-secondary" type="button" aria-expanded="true" aria-controls="sheet-content">Hide preview</button>
+          <button id="print-roster" class="btn btn-sm btn-outline-light" type="button" disabled>Print / Save as PDF</button>
+        </div>
+      </div>
+      <div id="sheet-content">
+        <h3 id="sheet-name" class="p-0 mb-1"></h3>
+        <p id="sheet-totals" class="text-body-secondary small mb-2"></p>
+        <p id="sheet-note" class="text-body-secondary small mb-3"></p>
+        <div id="roster-cards" class="roster-cards"></div>
+      </div>
+    </section>
   </main>
+  <template id="fighter-card">
+    <article class="roster-card">
+      <div class="d-flex align-items-start justify-content-between gap-2">
+        <h4 class="mb-1"></h4>
+        <strong class="fighter-points"></strong>
+      </div>
+      <small data-affiliation class="d-block"></small>
+      <small data-runemarks class="d-block"></small>
+      <dl class="fighter-stats">
+        <div><dt>Move</dt><dd data-stat="movement"></dd></div>
+        <div><dt>Toughness</dt><dd data-stat="toughness"></dd></div>
+        <div><dt>Wounds</dt><dd data-stat="wounds"></dd></div>
+      </dl>
+      <table class="fighter-weapons" aria-label="Weapon profiles" hidden>
+        <thead>
+          <tr>
+            <th scope="col">Weapon</th>
+            <th scope="col">Range</th>
+            <th scope="col">Attacks</th>
+            <th scope="col">Strength</th>
+            <th scope="col">Hit/Crit</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <small data-weapon-status hidden></small>
+      <small data-blessing class="mt-1" hidden></small>
+    </article>
+  </template>
   <script type="module" src="../js/warband-builder.js"></script>
 </body>
 </html>
