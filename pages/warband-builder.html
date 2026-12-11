@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>War Forger – Warband Builder</title>
+  <meta name="description" content="Build a Warcry roster, track points and blessings, and assign fighters to battle groups." />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="../css/style.css" rel="stylesheet" />
+  <style>
+    .builder { max-width: 75rem; }
+    .builder-panel { background: #141416; }
+    .builder-title { color: #e5b579; }
+    @media (max-width: 575px) { body { padding: 1rem; } }
+  </style>
+</head>
+<body data-bs-theme="dark">
+  <div id="header"></div>
+  <main class="builder container-fluid px-0 py-3">
+    <h2 class="px-0 mb-1">Warband Builder</h2>
+    <p class="text-body-secondary">Build a Warcry roster, track blessing costs, and organize your fighters into battle groups.</p>
+
+    <section class="builder-panel border rounded p-3 mb-3" aria-labelledby="warband-settings">
+      <h3 id="warband-settings" class="builder-title p-0">Warband setup</h3>
+      <div class="row g-3">
+        <div class="col-md">
+          <label for="warband-name" class="form-label">Warband name</label>
+          <input id="warband-name" class="form-control" maxlength="80" placeholder="My warband" />
+        </div>
+        <div class="col-md">
+          <label for="faction" class="form-label">Home faction</label>
+          <select id="faction" class="form-select" disabled><option value="">Choose a faction</option></select>
+        </div>
+        <div class="col-md-3">
+          <label for="points-limit" class="form-label">Points limit</label>
+          <input id="points-limit" class="form-control" type="number" min="1" max="99999" value="1000" required />
+        </div>
+      </div>
+    </section>
+
+    <div class="row g-3">
+      <section class="col-lg-5" aria-labelledby="fighter-catalog">
+        <div class="builder-panel border rounded p-3">
+          <h3 id="fighter-catalog" class="builder-title p-0">Add fighters</h3>
+          <p id="catalog-status" class="text-body-secondary small mb-2" role="status">Loading fighter catalog…</p>
+          <label for="fighter-search" class="form-label">Search fighters</label>
+          <input id="fighter-search" class="form-control mb-2" type="search" placeholder="Name, faction, or runemark" disabled />
+          <div class="form-check mb-3">
+            <input id="include-alliance" class="form-check-input" type="checkbox" disabled />
+            <label for="include-alliance" class="form-check-label">Show other fighters in the same Grand Alliance</label>
+          </div>
+          <form id="add-fighter-form">
+            <label for="fighter" class="form-label">Fighter profile</label>
+            <select id="fighter" class="form-select" disabled><option value="">Choose a home faction first</option></select>
+            <p id="fighter-preview" class="small text-body-secondary my-2" aria-live="polite"></p>
+            <button id="add-fighter" class="btn btn-secondary" disabled>Add fighter</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="col-lg-7" aria-labelledby="roster-title">
+        <div class="builder-panel border rounded p-3">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <h3 id="roster-title" class="builder-title p-0 mb-0">Roster</h3>
+            <button id="download-roster" type="button" class="btn btn-sm btn-outline-light" disabled>Download roster</button>
+          </div>
+          <p id="roster-summary" class="mt-2 mb-1 fw-semibold" aria-live="polite"></p>
+          <p id="group-summary" class="small text-body-secondary mb-2"></p>
+          <ul id="roster-warnings" class="small text-warning mb-2"></ul>
+          <p class="small text-body-secondary mb-3">Checks cover points, fighter count, and leadership. Check ally eligibility and event rules separately.</p>
+          <div id="roster"></div>
+          <div class="d-flex justify-content-between align-items-center gap-2 mt-3">
+            <small id="save-status" class="text-body-secondary" role="status"></small>
+            <button id="clear-roster" type="button" class="btn btn-sm btn-outline-secondary" disabled>Clear fighters</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <p class="mt-3 small"><a href="./blessings.html">View blessing costs and effects</a></p>
+  </main>
+  <script type="module" src="../js/warband-builder.js"></script>
+</body>
+</html>
