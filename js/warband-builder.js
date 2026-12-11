@@ -22,6 +22,9 @@ const saveStatus = byId("save-status");
 const roster = byId("roster");
 const clearButton = byId("clear-roster");
 const downloadButton = byId("download-roster");
+const printButton = byId("print-roster");
+const togglePreview = byId("toggle-preview");
+const sheetContent = byId("sheet-content");
 
 const catalog = new Map();
 const factions = new Map();
@@ -46,6 +49,9 @@ function readProfile(data) {
     movement: data.movement,
     toughness: data.toughness,
     runemarks: Array.isArray(data.runemarks) ? data.runemarks.filter(mark => typeof mark === "string") : [],
+    weapons: Array.isArray(data.weapons) ? data.weapons.filter(weapon => weapon && typeof weapon === "object")
+      .map(({ runemark, min_range, max_range, attacks, strength, dmg_hit, dmg_crit }) =>
+        ({ runemark, min_range, max_range, attacks, strength, dmg_hit, dmg_crit })) : null,
     singleton: data.singleton === true
   };
 }
@@ -118,7 +124,61 @@ function renderSummary() {
     item.textContent = warning;
     return item;
   }));
-  clearButton.disabled = downloadButton.disabled = !draft.entries.length;
+  clearButton.disabled = downloadButton.disabled = printButton.disabled = !draft.entries.length;
+  renderSheet(total);
+}
+
+function renderFighterCard(entry) {
+  const { fighter } = entry;
+  const card = byId("fighter-card").content.firstElementChild.cloneNode(true);
+  const setText = (selector, text) => { card.querySelector(selector).textContent = text; };
+  setText("h4", fighter.name);
+  setText(".fighter-points", `${entryCost(entry)} pts`);
+  setText("[data-affiliation]", `${fighter.warband} · ${entry.group || "Unassigned"}${leaderLabel(entry)}`);
+  setText("[data-runemarks]", fighter.runemarks.join(" · "));
+  const stat = value => value ?? "—";
+  for (const name of ["movement", "toughness", "wounds"]) {
+    setText(`[data-stat="${name}"]`, stat(fighter[name]));
+  }
+
+  const weapons = card.querySelector("table");
+  if (fighter.weapons?.length) {
+    weapons.hidden = false;
+    const body = weapons.tBodies[0];
+    for (const weapon of fighter.weapons) {
+      const row = body.insertRow();
+      const heading = document.createElement("th");
+      heading.scope = "row";
+      heading.textContent = weapon.runemark || "Weapon";
+      row.append(heading);
+      const range = weapon.min_range > 0 && Number(weapon.min_range) !== Number(weapon.max_range)
+        ? `${weapon.min_range}–${stat(weapon.max_range)}`
+        : stat(weapon.max_range);
+      for (const value of [range, stat(weapon.attacks), stat(weapon.strength), `${stat(weapon.dmg_hit)}/${stat(weapon.dmg_crit)}`]) {
+        row.insertCell().textContent = value;
+      }
+    }
+  } else {
+    card.querySelector("[data-weapon-status]").hidden = false;
+    setText("[data-weapon-status]", fighter.weapons ? "No weapon profiles listed." : "Weapon profiles unavailable. Reload when the fighter catalog is online.");
+  }
+
+  if (entry.blessing) {
+    const blessing = card.querySelector("[data-blessing]");
+    blessing.hidden = false;
+    blessing.textContent = `Blessing: ${entry.blessing} (+${blessingCost(fighter, entry.blessing)} pts)`;
+  }
+  return card;
+}
+
+function renderSheet(total) {
+  const count = draft.entries.length;
+  byId("sheet-name").textContent = draft.name.trim() || "Warcry warband";
+  byId("sheet-totals").textContent = `${draft.faction || "No home faction"} · ${total} / ${draft.limit} pts · ${count} ${count === 1 ? "fighter" : "fighters"}`;
+  byId("sheet-note").textContent = count
+    ? (draft.entries.some(entry => entry.blessing) ? "Cards show base stats. Points include selected blessings." : "")
+    : "Add fighters to preview their cards.";
+  byId("roster-cards").replaceChildren(...draft.entries.map(renderFighterCard));
 }
 
 function canLead(fighter) {
@@ -274,6 +334,7 @@ async function loadCatalog() {
     status.hidden = true;
     renderCatalog();
     renderRoster();
+    if (draft.entries.length) saveDraft();
   } catch (error) {
     console.error(error);
     status.textContent = "The fighter catalog is unavailable. Saved fighters can still be edited or downloaded.";
@@ -311,6 +372,7 @@ loadCatalog();
 
 nameInput.addEventListener("input", () => {
   draft.name = nameInput.value;
+  renderSheet(totalPoints());
   saveDraft();
 });
 limitInput.addEventListener("input", () => {
@@ -354,3 +416,10 @@ clearButton.addEventListener("click", () => {
   saveDraft();
 });
 downloadButton.addEventListener("click", downloadRoster);
+
+togglePreview.addEventListener("click", () => {
+  sheetContent.hidden = !sheetContent.hidden;
+  togglePreview.setAttribute("aria-expanded", String(!sheetContent.hidden));
+  togglePreview.textContent = sheetContent.hidden ? "Show preview" : "Hide preview";
+});
+printButton.addEventListener("click", () => window.print());
