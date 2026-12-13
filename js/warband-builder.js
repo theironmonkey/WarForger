@@ -1,6 +1,8 @@
 import { loadHeader } from "./ui.js";
 
-const catalogUrl = "https://krisling049.github.io/warcry_data/fighters.json";
+const dataUrl = "https://krisling049.github.io/warcry_data/";
+const allianceNames = new Set(["chaos", "death", "destruction", "order"]);
+const guestLimits = { Ally: 2, Thrall: 3, Monster: 1 };
 const saveKey = "warforger.warband-builder.v1";
 const groups = ["Shield", "Dagger", "Hammer"];
 const blessings = new Map([
@@ -28,6 +30,8 @@ const sheetContent = byId("sheet-content");
 
 const catalog = new Map();
 const factions = new Map();
+let abilities = null;
+let abilityError = false;
 const isHero = fighter => fighter.runemarks.includes("hero");
 const blessingCost = (fighter, blessing) => blessings.get(blessing)?.[fighter.wounds >= 23 ? 1 : 0] ?? 0;
 const entryCost = entry => entry.fighter.points + blessingCost(entry.fighter, entry.blessing);
@@ -43,12 +47,13 @@ function readProfile(data) {
     _id: data._id,
     name: String(data.name),
     warband: String(data.warband),
+    subfaction: String(data.subfaction || ""),
     grand_alliance: String(data.grand_alliance || ""),
     points,
     wounds,
     movement: data.movement,
     toughness: data.toughness,
-    runemarks: Array.isArray(data.runemarks) ? data.runemarks.filter(mark => typeof mark === "string") : [],
+    runemarks: Array.isArray(data.runemarks) ? data.runemarks.filter(mark => typeof mark === "string").map(mark => mark.trim().toLowerCase()) : [],
     weapons: Array.isArray(data.weapons) ? data.weapons.filter(weapon => weapon && typeof weapon === "object")
       .map(({ runemark, min_range, max_range, attacks, strength, dmg_hit, dmg_crit }) =>
         ({ runemark, min_range, max_range, attacks, strength, dmg_hit, dmg_crit })) : null,
@@ -97,6 +102,21 @@ function saveDraft() {
   }
 }
 
+function fighterRole(fighter) {
+  if (fighter.warband === draft.faction) return "Home faction";
+  const alliance = factions.get(draft.faction) ??
+    draft.entries.find(entry => entry.fighter.warband === draft.faction)?.fighter.grand_alliance;
+  if (!alliance) return "Unverified";
+  if (fighter.grand_alliance !== alliance) return "Ineligible";
+  if (fighter.runemarks.includes("monster")) return "Monster";
+  if (fighter.runemarks.includes("thrall")) return "Thrall";
+  if (isHero(fighter) || fighter.runemarks.includes("ally")) return "Ally";
+  if (fighter.subfaction && draft.entries.some(({ fighter: hero }) =>
+    hero.subfaction === fighter.subfaction && hero.grand_alliance === alliance &&
+    hero.warband !== draft.faction && isHero(hero))) return "Bladeborn companion";
+  return "Ineligible";
+}
+
 function summaryWarnings(total) {
   const warnings = [];
   const count = draft.entries.length;
@@ -104,9 +124,25 @@ function summaryWarnings(total) {
   if (!count) return warnings;
   if (count < 3 || count > 15) warnings.push("Standard rosters have 3–15 fighters.");
   if (draft.entries.filter(entry => isHero(entry.fighter)).length > 3) warnings.push("More than 3 heroes selected.");
-  if (!draft.leader) warnings.push("Choose a Hero from your home faction as leader.");
-  const guests = draft.entries.filter(entry => entry.fighter.warband !== draft.faction);
-  if (guests.length) warnings.push(`${guests.length} fighter(s) from outside your home faction. Check eligibility.`);
+  if (!draft.entries.some(entry => entry.id === draft.leader && canLead(entry.fighter))) {
+    warnings.push("Choose a Hero from your home faction as leader.");
+  }
+  const roleCounts = new Map();
+  const unique = new Set();
+  for (const { fighter } of draft.entries) {
+    const role = fighterRole(fighter);
+    roleCounts.set(role, (roleCounts.get(role) || 0) + 1);
+    if (role === "Ineligible") warnings.push(`${fighter.name} is ineligible for the selected faction.`);
+    if (role === "Unverified") warnings.push(`${fighter.name}: faction eligibility could not be verified.`);
+    if (fighter.singleton || fighter.subfaction) {
+      if (unique.has(fighter._id)) warnings.push(`${fighter.name} can only be included once.`);
+      unique.add(fighter._id);
+    }
+  }
+  for (const [role, limit] of Object.entries(guestLimits)) {
+    const selected = roleCounts.get(role) || 0;
+    if (selected > limit) warnings.push(`${role} limit exceeded (${selected}/${limit}).`);
+  }
   return warnings;
 }
 
@@ -119,13 +155,62 @@ function renderSummary() {
   byId("group-summary").textContent = [...groups, ""].map(group =>
     `${group || "Unassigned"} ${draft.entries.filter(entry => entry.group === group).length}`
   ).join(" · ");
-  byId("roster-warnings").replaceChildren(...summaryWarnings(total).map(warning => {
+  const warnings = summaryWarnings(total);
+  byId("roster-warnings").replaceChildren(...warnings.map(warning => {
     const item = document.createElement("li");
     item.textContent = warning;
     return item;
   }));
   clearButton.disabled = downloadButton.disabled = printButton.disabled = !draft.entries.length;
   renderSheet(total);
+}
+
+function renderRunemarks(container, fighter) {
+  const marks = [fighter.warband, fighter.subfaction, ...fighter.runemarks].filter(Boolean);
+  container.replaceChildren(...marks.map(mark => {
+    const label = document.createElement("span");
+    label.className = "runemark-label";
+    label.textContent = mark;
+    return label;
+  }));
+}
+
+function renderAbilities(container, fighter, blessing = "", expanded = false) {
+  container.replaceChildren();
+  if (!abilities) {
+    container.textContent = abilityError ? "Ability descriptions are unavailable." : "Loading abilities…";
+    return;
+  }
+  const marks = new Set(fighter.runemarks);
+  const monster = marks.has("monster");
+  const matches = abilities.filter(ability => {
+    const universal = ability.warband === "universal";
+    if (!universal && ability.warband !== fighter.warband && ability.warband !== fighter.subfaction) return false;
+    if (ability.monster && (!monster || ability.monster !== fighter.name)) return false;
+    if (universal && monster && !ability.runemarks.includes("monster")) return false;
+    if (universal && marks.has("beast") && ["Binding Ropes", "Go for the Eyes", "Taunt"].includes(ability.name)) return false;
+    return ability.runemarks.every(mark => marks.has(mark) ||
+      (universal && mark === "hero" && ability.name === "Inspiring Presence" && blessing === "Heroism"));
+  });
+  if (!matches.length) {
+    container.textContent = "No matching abilities or reactions.";
+    return;
+  }
+  const details = document.createElement("details");
+  details.className = "fighter-abilities small mt-2";
+  details.open = expanded;
+  const summary = document.createElement("summary");
+  summary.textContent = `Abilities and reactions (${matches.length})`;
+  details.append(summary);
+  for (const ability of matches) {
+    const title = document.createElement("strong");
+    const description = document.createElement("p");
+    title.textContent = `${ability.name} · ${ability.cost}`;
+    description.className = "mb-2";
+    description.textContent = ability.description;
+    details.append(title, description);
+  }
+  container.append(details);
 }
 
 function renderFighterCard(entry) {
@@ -135,7 +220,8 @@ function renderFighterCard(entry) {
   setText("h4", fighter.name);
   setText(".fighter-points", `${entryCost(entry)} pts`);
   setText("[data-affiliation]", `${fighter.warband} · ${entry.group || "Unassigned"}${leaderLabel(entry)}`);
-  setText("[data-runemarks]", fighter.runemarks.join(" · "));
+  renderRunemarks(card.querySelector("[data-runemarks]"), fighter);
+  renderAbilities(card.querySelector("[data-abilities]"), fighter, entry.blessing);
   const stat = value => value ?? "—";
   for (const name of ["movement", "toughness", "wounds"]) {
     setText(`[data-stat="${name}"]`, stat(fighter[name]));
@@ -282,12 +368,31 @@ function renderRoster() {
 
 function updatePreview() {
   const fighter = catalog.get(fighterSelect.value);
-  const alreadyAdded = fighter?.singleton && draft.entries.some(entry => entry.fighter._id === fighter._id);
-  addButton.disabled = !fighter || Boolean(alreadyAdded);
+  const alreadyAdded = (fighter?.singleton || fighter?.subfaction) &&
+    draft.entries.some(entry => entry.fighter._id === fighter._id);
+  const role = fighter ? fighterRole(fighter) : "";
+  addButton.disabled = !fighter || Boolean(alreadyAdded) || role === "Ineligible";
   const stats = fighter
     ? `Move ${fighter.movement} · Toughness ${fighter.toughness} · Wounds ${fighter.wounds}`
     : "";
-  byId("fighter-preview").textContent = alreadyAdded ? "This unique fighter is already in your roster." : stats;
+  const preview = byId("fighter-preview");
+  preview.textContent = alreadyAdded ? "This unique fighter is already in your roster." : [stats, role].filter(Boolean).join(" · ");
+  const selectedAbilities = byId("selected-abilities");
+  selectedAbilities.replaceChildren();
+  if (!fighter) return;
+  if (role === "Ineligible") {
+    const reason = document.createElement("p");
+    reason.className = "small text-warning";
+    reason.textContent = fighter.subfaction
+      ? "This fighter needs an eligible allied Hero from their Bladeborn group."
+      : "This fighter does not have an eligible guest runemark for this faction.";
+    selectedAbilities.append(reason);
+  }
+  const marks = document.createElement("div");
+  const descriptions = document.createElement("div");
+  renderRunemarks(marks, fighter);
+  renderAbilities(descriptions, fighter, "", true);
+  selectedAbilities.append(marks, descriptions);
 }
 
 function renderCatalog() {
@@ -315,7 +420,7 @@ function renderCatalog() {
 async function loadCatalog() {
   const status = byId("catalog-status");
   try {
-    const response = await fetch(catalogUrl);
+    const response = await fetch(dataUrl + "fighters.json");
     if (!response.ok) throw new Error(`Fighter catalog HTTP ${response.status}`);
     const profiles = (await response.json()).map(readProfile).filter(Boolean);
     if (!profiles.length) throw new Error("Fighter catalog is empty");
@@ -324,8 +429,8 @@ async function loadCatalog() {
       catalog.set(fighter._id, fighter);
       factions.set(fighter.warband, fighter.grand_alliance);
     }
-    const options = [...factions.keys()].sort((a, b) => a.localeCompare(b));
-    if (draft.faction && !factions.has(draft.faction)) options.unshift(draft.faction);
+    const options = [...factions.keys()].filter(faction => !allianceNames.has(faction)).sort((a, b) => a.localeCompare(b));
+    if (draft.faction && !options.includes(draft.faction)) options.unshift(draft.faction);
     factionSelect.append(...options.map(faction => new Option(faction)));
     factionSelect.value = draft.faction;
     factionSelect.disabled = false;
@@ -339,6 +444,25 @@ async function loadCatalog() {
     console.error(error);
     status.textContent = "The fighter catalog is unavailable. Saved fighters can still be edited or downloaded.";
   }
+}
+
+async function loadAbilities() {
+  try {
+    const response = await fetch(dataUrl + "abilities.json");
+    if (!response.ok) throw new Error(`Abilities HTTP ${response.status}`);
+    const records = await response.json();
+    abilities = records.filter(ability => ability && typeof ability.description === "string")
+      .map(ability => ({
+        ...ability,
+        runemarks: Array.isArray(ability.runemarks)
+          ? ability.runemarks.map(mark => String(mark).trim().toLowerCase()) : []
+      }));
+  } catch (error) {
+    console.error(error);
+    abilityError = true;
+  }
+  updatePreview();
+  renderSheet(totalPoints());
 }
 
 function downloadRoster() {
@@ -369,6 +493,7 @@ limitInput.value = draft.limit;
 allianceInput.checked = draft.includeAlliance;
 renderRoster();
 loadCatalog();
+loadAbilities();
 
 nameInput.addEventListener("input", () => {
   draft.name = nameInput.value;
@@ -423,3 +548,13 @@ togglePreview.addEventListener("click", () => {
   togglePreview.textContent = sheetContent.hidden ? "Show preview" : "Hide preview";
 });
 printButton.addEventListener("click", () => window.print());
+
+let expandedForPrint = [];
+window.addEventListener("beforeprint", () => {
+  expandedForPrint = [...document.querySelectorAll("#roster-cards details:not([open])")];
+  expandedForPrint.forEach(details => { details.open = true; });
+});
+window.addEventListener("afterprint", () => {
+  expandedForPrint.forEach(details => { details.open = false; });
+  expandedForPrint = [];
+});
