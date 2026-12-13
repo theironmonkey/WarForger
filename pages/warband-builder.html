@@ -55,6 +55,17 @@
     .fighter-weapons th, .fighter-weapons td { padding: .25rem .15rem; }
     .fighter-weapons thead { border-bottom: 1px solid var(--sheet-border); }
     .fighter-weapons th:first-child { text-align: left; }
+    .runemark-label {
+      display: inline-block;
+      margin: .2rem .25rem .1rem 0;
+      padding: .05rem .45rem;
+      border: 1px solid currentColor;
+      border-radius: 1rem;
+      font-size: .75rem;
+      text-transform: capitalize;
+    }
+    .fighter-abilities summary { cursor: pointer; }
+    .fighter-abilities p { color: inherit; font-size: inherit; }
     @media (max-width: 767px) {
       .roster-cards { grid-template-columns: 1fr; }
     }
@@ -123,6 +134,7 @@
             <label for="fighter" class="form-label">Fighter profile</label>
             <select id="fighter" class="form-select" disabled><option value="">Choose a home faction first</option></select>
             <p id="fighter-preview" class="small text-body-secondary my-2" aria-live="polite"></p>
+            <div id="selected-abilities" class="mb-2"></div>
             <button id="add-fighter" class="btn btn-secondary" disabled>Add fighter</button>
           </form>
         </div>
@@ -136,8 +148,8 @@
           </div>
           <p id="roster-summary" class="mt-2 mb-1 fw-semibold" aria-live="polite"></p>
           <p id="group-summary" class="small text-body-secondary mb-2"></p>
-          <ul id="roster-warnings" class="small text-warning mb-2"></ul>
-          <p class="small text-body-secondary mb-3">Checks cover points, fighter count, and leadership. Check ally eligibility and event rules separately.</p>
+          <ul id="roster-warnings" class="small text-warning mb-2" aria-live="polite"></ul>
+          <p class="small text-body-secondary mb-3">Checks use standard roster rules and the catalog runemarks. Check event-specific restrictions separately.</p>
           <div id="roster"></div>
           <div class="d-flex justify-content-between align-items-center gap-2 mt-3">
             <small id="save-status" class="text-body-secondary" role="status"></small>
@@ -191,6 +203,7 @@
       </table>
       <small data-weapon-status hidden></small>
       <small data-blessing class="mt-1" hidden></small>
+      <div data-abilities></div>
     </article>
   </template>
   <script type="module" src="../js/warband-builder.js"></script>
