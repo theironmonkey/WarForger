@@ -73,7 +73,7 @@
     @media print {
       @page { margin: 12mm; }
       body { padding: 0; background: #fff !important; }
-      #header, .builder > :not(#roster-sheet), .sheet-actions { display: none !important; }
+      #header, .builder > :not(#classic), #classic > :not(#roster-sheet), .sheet-actions { display: none !important; }
       .builder { max-width: none; padding: 0 !important; }
       #roster-sheet { margin: 0 !important; }
       #sheet-content { display: block !important; }
@@ -93,12 +93,40 @@
         border-top-color: #333;
       }
     }
+  
+    #modes{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0}
+    #modes button{background:#201e1d;color:#e5b579;border:1px solid #594839;padding:.5rem .8rem;border-radius:.4rem;font-weight:600}
+    #modes button:hover{border-color:#e5b579}
+    #modes button[aria-pressed=true]{background:#e5b579;color:#141416}
+    #wide{margin-left:auto}
+    #reference iframe{display:block;width:100%;height:max(520px,72dvh);border:1px solid #393533;border-top:3px solid #bd905b;border-radius:.5rem;background:#141416}
+    #reference small{display:block;color:#c6beb4;margin:.6rem 0}
+    @media screen {
+      body.expanded{overflow:hidden}
+      .expanded .builder{position:fixed;inset:0;max-width:none;background:#141416;z-index:2000;padding:0 .65rem!important;display:flex;flex-direction:column}
+      .expanded .builder h2,.expanded #reference small{display:none}
+      .expanded #reference{flex:1;min-height:0}
+      .expanded #reference iframe{height:100%}
+    }
+    @media(max-width:700px){body{padding:10px}#modes button{font-size:.85rem;padding:.4rem}}
   </style>
 </head>
 <body data-bs-theme="dark">
   <div id="header"></div>
   <main class="builder container-fluid px-0 py-3">
     <h2 class="px-0 mb-1">Warband Builder</h2>
+    <nav id="modes" aria-label="Warband tools">
+      <button data-mode="builder" aria-pressed="true">Reference Builder</button>
+      <button data-mode="search" aria-pressed="false">Fighter Search</button>
+      <button data-mode="classic" aria-pressed="false">WarForger Roster</button>
+      <button id="print-reference">Print reference</button>
+      <button id="wide" aria-pressed="false">Expand</button>
+    </nav>
+    <div id="reference">
+      <iframe title="Matt’s Warcry Reference" src="../reference/index.html#/warbandBuilder"></iframe>
+      <small>Matt’s Warcry Reference and WarForger Roster save lists separately.</small>
+    </div>
+    <div id="classic" hidden>
     <p class="text-body-secondary">Build a Warcry roster, track blessing costs, and organize your fighters into battle groups.</p>
 
     <section class="builder-panel border rounded p-3 mb-3" aria-labelledby="warband-settings">
@@ -175,7 +203,9 @@
         <div id="roster-cards" class="roster-cards"></div>
       </div>
     </section>
+    </div>
   </main>
+  <script src="../js/builder-navigation.js"></script>
   <template id="fighter-card">
     <article class="roster-card">
       <div class="d-flex align-items-start justify-content-between gap-2">
