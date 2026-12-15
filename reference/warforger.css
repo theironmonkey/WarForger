@@ -1,0 +1,60 @@
+@media screen {
+body,body.dark {
+ --color-negative-space:#f4ede2;--color-background:#fffbf5;
+ --color-background-highlight:#eddfcc;--color-text:#392f27;
+ --color-text-emphasis:#764618;--color-outline:#a28a70;
+ --color-button-hover-background:#74441f;--color-button-hover-text:white;
+ --edge:#ccb79e;--gold:#845123;
+ font-family:system-ui,sans-serif;
+ background:radial-gradient(ellipse at top,#bd905b19,transparent 42rem),var(--color-negative-space);
+ background-attachment:fixed;
+}
+body.dark {
+ --color-negative-space:#141416;--color-background:#201e1d;
+ --color-background-highlight:#39302a;--color-text:#eee7de;
+ --color-text-emphasis:#e5b579;--color-outline:#827263;
+ --color-button-hover-background:#774925;--color-button-hover-text:#fff9ed;
+ --color-inactive-button-background:#302e2d;--color-inactive-button-text:#b6aba0;
+ --edge:#393533;--gold:#e5b579;
+}
+body .Header #page-title {
+ font:700 clamp(1.15rem,3vw,2rem)/1.25 Georgia,serif;
+ color:var(--gold);padding:1rem 0;border-bottom:1px solid var(--edge);
+}
+.Header #page-title::before {
+ content:"WAR FORGER";display:block;font:800 .78rem/2 system-ui;
+ letter-spacing:.32em;color:var(--gold);margin-bottom:.3rem;
+}
+body .Home {
+ display:flex;flex-wrap:wrap;justify-content:center;gap:1.25rem;
+ max-width:54rem;margin:clamp(3rem,15vh,10rem) auto 0;padding:0 1rem;
+}
+body .Home .link-button {
+ flex:1 1 16rem;max-width:24rem;margin:0;padding:3rem 1rem;
+ border:1px solid var(--edge);border-top:3px solid #bd905b;
+ border-radius:.5rem;box-shadow:0 14px 32px #0002;
+ font:700 1.8rem/1.2 Georgia,serif;
+}
+.Home .link-button::before {
+ display:block;font:700 .8rem/1 system-ui;letter-spacing:.2em;margin-bottom:1.6rem;
+}
+.Home .link-button:first-child::before{content:"01  /  REFERENCE"}
+.Home .link-button:last-child::before{content:"02  /  ROSTER"}
+body .Home .link-button:is(:hover,:focus-visible){
+ background:var(--color-background-highlight);border-color:#bd905b;color:var(--gold)
+}
+body .ui.segment,body .ui.styled.accordion,body .ui.modal {
+ border:1px solid var(--edge);border-top:3px solid #bd905b;border-radius:.5rem;
+ box-shadow:0 4px 16px #0002;
+}
+body.dark .ui.header,body.dark .ui.styled.accordion .title,
+body.dark .ui.modal .header,body.dark .ui.form .field>label,
+body.dark a:not(.item){color:var(--gold)}
+body.dark .ui.tabular.menu .active.item{color:var(--gold);border-top:2px solid #bd905b}
+body.dark .ui.button:not(.negative,.positive,.disabled){
+ background:#39302a;color:#f2d2ae;box-shadow:inset 0 0 0 1px #795b3e
+}
+body.dark .ui.button:not(.disabled):hover{background:#74441f;color:white}
+body :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+}
+@media screen {body .Header #page-title::before{display:none} body .Header #page-title{font-size:1.1rem;padding:.55rem 0} }
